@@ -30,6 +30,10 @@ class MovieService:
         logger.info("Buscando lista completa de filmes no Firestore")
         return await self.repo.get_all(page=page, limit=limit)
     
+    async def get_movie(self, movie_id: str):
+        logger.info(f"Buscando filme ID: {movie_id}")
+        return await self.repo.get_by_id(movie_id)
+
     async def get_movies_by_category(self, category_id: str, page: int = 1, limit: int = 5):
         logger.info(f"Buscando filmes da categoria ID: {category_id} (Página: {page}, Limite: {limit})")
         try:

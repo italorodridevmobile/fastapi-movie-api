@@ -38,6 +38,16 @@ class FirestoreProfilesRepository(IProfileRepository):
         profile_docs = self.collection.where("account_id", "==", account_id).stream()
         return [{"id": doc.id, **doc.to_dict()} for doc in profile_docs]
     
+    async def get_profile(self, profile_id: str):
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(None, self._get_profile_sync, profile_id)
+
+    def _get_profile_sync(self, profile_id: str):
+        doc = self.collection.document(profile_id).get()
+        if not doc.exists:
+            return None
+        return {"id": doc.id, **doc.to_dict()}
+
     async def delete(self, profile_id: str):
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self._delete_sync, profile_id)

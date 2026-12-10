@@ -24,6 +24,7 @@ async def add_movie(
     duration: str =  Form(...),
     url_movie: str = Form(..., description="URL do trailer do filme"),
     stream_url: Optional[str] = Form(None, description="URL de streaming direto (HLS/DASH/MP4) para apps de TV"),
+    trailer_stream_url: Optional[str] = Form(None, description="URL direta do trailer (HLS/DASH/MP4) para apps de TV"),
     file: UploadFile = File(...),
     service: MovieService = Depends(get_movie_service),
     current_user: dict = Depends(get_current_user)
@@ -36,7 +37,8 @@ async def add_movie(
         year=year,
         duration=duration,
         url_movie=url_movie,
-        stream_url=stream_url or None
+        stream_url=stream_url or None,
+        trailer_stream_url=trailer_stream_url or None
     )
     
     image_bytes = await file.read()
@@ -81,6 +83,7 @@ async def update_movie(
     category_ids: str = Form(..., description="IDs separados por virgula Ex: id_1, id_2"),
     url_movie: Optional[str] = Form(None, description="URL do trailer do filme (mantida se omitida)"),
     stream_url: Optional[str] = Form(None, description="URL de streaming direto HLS/DASH/MP4 (mantida se omitida)"),
+    trailer_stream_url: Optional[str] = Form(None, description="URL direta do trailer HLS/DASH/MP4 (mantida se omitida)"),
     file: Optional[UploadFile] = File(None),
     service: MovieService = Depends(get_movie_service),
     current_user: dict = Depends(get_current_user)
@@ -93,7 +96,8 @@ async def update_movie(
         year=year,
         duration=duration,
         url_movie=url_movie or None,
-        stream_url=stream_url or None
+        stream_url=stream_url or None,
+        trailer_stream_url=trailer_stream_url or None
     )
     
     image_bytes = await file.read() if file else None
@@ -135,3 +139,15 @@ async def search_movies_by_title(
     if not query.strip():
         raise HTTPException(status_code=400, detail="Valor vazio, digite algo")
     return await service.search_movies(query_text=query)
+
+# (GET) Buscar um filme pelo id (usado por deep linking nos apps de TV)
+@router.get('/detail/{movie_id}')
+async def get_movie_by_id(
+    movie_id: str,
+    service: MovieService = Depends(get_movie_service),
+    current_user: dict = Depends(get_current_user)
+):
+    movie = await service.get_movie(movie_id)
+    if movie is None:
+        raise HTTPException(status_code=404, detail="Filme nao encontrado")
+    return movie

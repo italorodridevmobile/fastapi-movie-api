@@ -19,6 +19,16 @@ class IMovieRepository(ABC):
         pass
     
     @abstractmethod
+    async def get_by_id(self, movie_id: str):
+        """Retorna o filme ou None se nao existir"""
+        pass
+
+    @abstractmethod
+    async def get_by_ids(self, movie_ids: list) -> dict:
+        """Retorna {movie_id: filme} somente para os filmes existentes"""
+        pass
+
+    @abstractmethod
     async def search_by_title(self, query_text: str) -> list:
         """
         Buscar filmes no banco de dados com base no trecho do titulo
@@ -52,4 +62,47 @@ class IProfileRepository(ABC):
         Busca e rotorna todos os perfis ativos que pertencem
         a mesma conta titular (account_id)
         """
+        pass
+
+    @abstractmethod
+    async def get_profile(self, profile_id: str):
+        """Retorna o perfil (com account_id) ou None se nao existir"""
+        pass
+
+
+class ILibraryRepository(ABC):
+    """Progresso (continuar assistindo) e favoritos (minha lista) por perfil."""
+
+    @abstractmethod
+    async def get_progress(self, profile_id: str, movie_id: str):
+        pass
+
+    @abstractmethod
+    async def save_progress(self, profile_id: str, movie_id: str, data: dict):
+        pass
+
+    @abstractmethod
+    async def delete_progress(self, profile_id: str, movie_id: str):
+        pass
+
+    @abstractmethod
+    async def list_progress(self, profile_id: str, limit: int) -> list:
+        """Itens de progresso do mais recente para o mais antigo"""
+        pass
+
+    @abstractmethod
+    async def is_favorite(self, profile_id: str, movie_id: str) -> bool:
+        pass
+
+    @abstractmethod
+    async def add_favorite(self, profile_id: str, movie_id: str, data: dict):
+        pass
+
+    @abstractmethod
+    async def remove_favorite(self, profile_id: str, movie_id: str):
+        pass
+
+    @abstractmethod
+    async def list_favorites(self, profile_id: str, limit: int) -> list:
+        """Favoritos do mais recente para o mais antigo"""
         pass

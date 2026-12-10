@@ -15,6 +15,11 @@ class MovieCreate(BaseModel):
         description="URL de streaming direto (HLS .m3u8, DASH .mpd ou MP4) usada por apps de TV como Roku",
         examples=["https://cdn.exemplo.com/filmes/batman/master.m3u8"],
     )
+    trailer_stream_url: Optional[str] = Field(
+        None,
+        description="URL direta do trailer (HLS/DASH/MP4) para apps de TV, que nao tocam YouTube",
+        examples=["https://cdn.exemplo.com/filmes/batman/trailer.m3u8"],
+    )
     
 class MovieUpdate(BaseModel):
     title: Optional[str] = None
@@ -26,6 +31,7 @@ class MovieUpdate(BaseModel):
     image_url: Optional[str] = None
     url_movie: Optional[str] = None
     stream_url: Optional[str] = None
+    trailer_stream_url: Optional[str] = None
 
 class MovieResponse(MovieCreate):
     id: str
@@ -43,6 +49,7 @@ class MovieResponse(MovieCreate):
                 "duration": "1h 30min",
                 "url_movie": "https://www.youtube.com/watch?v=ID_VIDEO",
                 "stream_url": "https://cdn.exemplo.com/filmes/ID/master.m3u8",
+                "trailer_stream_url": "https://cdn.exemplo.com/filmes/ID/trailer.m3u8",
                 "image_url": "https://url_da_imagem.jpg"
             }
         }
