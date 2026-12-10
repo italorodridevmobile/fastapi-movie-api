@@ -100,6 +100,14 @@ http://127.0.0.1:8000/docs
 | GET | `/api/v1/movies` | Lista todos os filmes cadastrados |
 | GET | `/` | Healthcheck da API |
 
+## 📺 Campo `stream_url` (apps de TV)
+
+Além de `url_movie` (trailer, normalmente YouTube), cada filme aceita o campo opcional **`stream_url`**: uma URL de vídeo direto (**HLS `.m3u8`**, **DASH `.mpd`** ou **MP4**). Apps de TV como o Roku não conseguem tocar links do YouTube e usam esse campo.
+
+- `POST /api/v1/movies/register`: campo de formulário opcional `stream_url`
+- `PUT /api/v1/movies/update/{movie_id}`: `url_movie` e `stream_url` opcionais (se omitidos, o valor atual é mantido)
+- `PATCH /api/v1/movies/update-item/{movie_id}`: `{"stream_url": "https://.../master.m3u8"}`
+
 ---
 
 # 🧱 Estrutura do Projeto

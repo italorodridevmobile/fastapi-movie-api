@@ -23,6 +23,7 @@ async def add_movie(
     year: str = Form(...),
     duration: str =  Form(...),
     url_movie: str = Form(..., description="URL do trailer do filme"),
+    stream_url: Optional[str] = Form(None, description="URL de streaming direto (HLS/DASH/MP4) para apps de TV"),
     file: UploadFile = File(...),
     service: MovieService = Depends(get_movie_service),
     current_user: dict = Depends(get_current_user)
@@ -34,7 +35,8 @@ async def add_movie(
         price=price, 
         year=year,
         duration=duration,
-        url_movie=url_movie
+        url_movie=url_movie,
+        stream_url=stream_url or None
     )
     
     image_bytes = await file.read()
@@ -77,17 +79,21 @@ async def update_movie(
     year: str = Form(...),
     duration: str = Form(...),
     category_ids: str = Form(..., description="IDs separados por virgula Ex: id_1, id_2"),
+    url_movie: Optional[str] = Form(None, description="URL do trailer do filme (mantida se omitida)"),
+    stream_url: Optional[str] = Form(None, description="URL de streaming direto HLS/DASH/MP4 (mantida se omitida)"),
     file: Optional[UploadFile] = File(None),
     service: MovieService = Depends(get_movie_service),
     current_user: dict = Depends(get_current_user)
 ):
-    movie_create = MovieCreate(
+    movie_create = MovieUpdate(
         title=title,
         description=description,
         price=price,
         category_ids=[c.strip() for c in category_ids.split(",") if c.strip()],
         year=year,
-        duration=duration
+        duration=duration,
+        url_movie=url_movie or None,
+        stream_url=stream_url or None
     )
     
     image_bytes = await file.read() if file else None

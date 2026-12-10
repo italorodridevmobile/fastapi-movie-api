@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, Union
 from app.api.schemas.movies_schemas import MovieCreate, MovieUpdate
 from loguru import logger
 from app.domain.interfaces import IMovieRepository
@@ -41,10 +41,11 @@ class MovieService:
             raise
     
     # CORREÇÃO: image_name tipado como Optional[str]
-    async def update_movie(self, movie_id: str, movie_data: MovieCreate, image_file: Optional[bytes], image_name: Optional[str] = None):
+    async def update_movie(self, movie_id: str, movie_data: Union[MovieCreate, MovieUpdate], image_file: Optional[bytes], image_name: Optional[str] = None):
         logger.info(f"Atualizando filme ID:  {movie_id}")
         try:
-            update_data = movie_data.model_dump()
+            # Campos nao enviados (None) sao preservados no Firestore
+            update_data = movie_data.model_dump(exclude_none=True)
             
             if image_file and image_name:
                 url = await self.repo.upload_image(image_file, image_name, "image/jpeg")
