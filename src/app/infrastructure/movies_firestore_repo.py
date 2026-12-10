@@ -48,6 +48,31 @@ class FirestoreMoviesRepository(IMovieRepository):
         
         return all_movies[skip : skip + limit]
     
+    async def get_by_id(self, movie_id: str):
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(None, self._get_by_id_sync, movie_id)
+
+    def _get_by_id_sync(self, movie_id: str):
+        doc = self.collection.document(movie_id).get()
+        if not doc.exists:
+            return None
+        return {"id": doc.id, **doc.to_dict()}
+
+    async def get_by_ids(self, movie_ids: list) -> dict:
+        """Retorna {movie_id: filme} apenas para os filmes que existem."""
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(None, self._get_by_ids_sync, movie_ids)
+
+    def _get_by_ids_sync(self, movie_ids: list) -> dict:
+        if not movie_ids:
+            return {}
+        refs = [self.collection.document(movie_id) for movie_id in movie_ids]
+        return {
+            doc.id: {"id": doc.id, **doc.to_dict()}
+            for doc in self.db.get_all(refs)
+            if doc.exists
+        }
+
     async def update(self, movie_id: str, data: dict):
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self._update_sync, movie_id, data)

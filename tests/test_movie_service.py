@@ -136,3 +136,58 @@ async def test_delete_movie(service, repository):
 
     repository.delete.assert_called_once_with("123")
     repository.delete_image.assert_called_once_with("capa.jpg")
+
+
+@pytest.mark.asyncio
+async def test_create_movie_with_stream_url(service, repository):
+    repository.save = AsyncMock(side_effect=lambda data: {"id": "1", **data})
+
+    movie = MovieCreate(
+        title="Filme TV",
+        description="Filme com stream",
+        category_ids=["cat-1"],
+        price=9.90,
+        year="2024",
+        duration="1h",
+        url_movie="https://youtube.com/watch?v=x",
+        stream_url="https://cdn.exemplo.com/filme/master.m3u8",
+    )
+
+    result = await service.create_new_movie(movie, None, "", MagicMock())
+
+    assert result["stream_url"] == "https://cdn.exemplo.com/filme/master.m3u8"
+
+
+def test_stream_url_is_optional():
+    movie = MovieCreate(
+        title="Sem stream",
+        description="Filme sem stream",
+        category_ids=["cat-1"],
+        price=9.90,
+        year="2024",
+        duration="1h",
+        url_movie="https://youtube.com/watch?v=x",
+    )
+
+    assert movie.stream_url is None
+
+
+@pytest.mark.asyncio
+async def test_update_movie_keeps_omitted_fields(service, repository):
+    repository.update = AsyncMock(return_value={"id": "123"})
+
+    movie = MovieUpdate(
+        title="Novo",
+        description="Desc",
+        category_ids=["cat-1"],
+        price=10.0,
+        year="2025",
+        duration="1h",
+    )
+
+    await service.update_movie("123", movie, None, "")
+
+    args, _ = repository.update.call_args
+    assert "url_movie" not in args[1]
+    assert "stream_url" not in args[1]
+    assert "image_url" not in args[1]

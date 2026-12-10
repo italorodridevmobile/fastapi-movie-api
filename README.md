@@ -100,6 +100,32 @@ http://127.0.0.1:8000/docs
 | GET | `/api/v1/movies` | Lista todos os filmes cadastrados |
 | GET | `/` | Healthcheck da API |
 
+## 📺 Campo `stream_url` (apps de TV)
+
+Além de `url_movie` (trailer, normalmente YouTube), cada filme aceita o campo opcional **`stream_url`**: uma URL de vídeo direto (**HLS `.m3u8`**, **DASH `.mpd`** ou **MP4**). Apps de TV como o Roku não conseguem tocar links do YouTube e usam esse campo.
+
+- `POST /api/v1/movies/register`: campo de formulário opcional `stream_url`
+- `PUT /api/v1/movies/update/{movie_id}`: `url_movie` e `stream_url` opcionais (se omitidos, o valor atual é mantido)
+- `PATCH /api/v1/movies/update-item/{movie_id}`: `{"stream_url": "https://.../master.m3u8"}`
+
+O campo opcional **`trailer_stream_url`** segue a mesma regra, só que para o trailer. O botão "Trailer" do Roku só aparece quando ele está preenchido.
+
+`GET /api/v1/movies/detail/{movie_id}` retorna um filme pelo id (404 se não existir). Os apps de TV usam essa rota no deep linking.
+
+## 📚 Biblioteca por perfil (Continuar assistindo e Minha lista)
+
+Os dados ficam no Firestore, em `profiles/{profile_id}/progress/{movie_id}` e `profiles/{profile_id}/favorites/{movie_id}`. Todas as rotas exigem que o perfil pertença à conta do token (senão retornam **403**, ou **404** se o perfil não existir).
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| PUT | `/api/v1/library/{profile_id}/progress/{movie_id}` | Salva `{position_seconds, duration_seconds}`. Com 95% ou mais assistido, o filme sai do "continuar assistindo" |
+| DELETE | `/api/v1/library/{profile_id}/progress/{movie_id}` | Remove o filme do "continuar assistindo" |
+| GET | `/api/v1/library/{profile_id}/continue-watching?limit=20` | Filmes em andamento (mais recentes primeiro), com a posição |
+| GET | `/api/v1/library/{profile_id}/favorites` | Minha lista |
+| PUT | `/api/v1/library/{profile_id}/favorites/{movie_id}` | Adiciona à Minha lista |
+| DELETE | `/api/v1/library/{profile_id}/favorites/{movie_id}` | Remove da Minha lista |
+| GET | `/api/v1/library/{profile_id}/status/{movie_id}` | `{is_favorite, position_seconds, duration_seconds}` do filme |
+
 ---
 
 # 🧱 Estrutura do Projeto
